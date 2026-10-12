@@ -12,7 +12,7 @@ endif()
 project ("PC1T-karty")
 
 # Přidejte zdrojový kód ke spustitelnému souboru tohoto projektu.
-add_executable (PC1T-karty "PC1T-karty.cpp" "PC1T-karty.h")
+add_executable (PC1T-karty "src/PC1T-karty.cpp" "src/PC1T-karty.h")
 
 if (CMAKE_VERSION VERSION_GREATER 3.12)
   set_property(TARGET PC1T-karty PROPERTY CXX_STANDARD 20)
