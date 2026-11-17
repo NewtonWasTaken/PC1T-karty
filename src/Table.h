@@ -1,0 +1,18 @@
+#pragma once
+#include "Card.h"
+#include "Deck.h"
+#include "Player.h"
+typedef struct Table {
+	Card cards[52];
+	int topCardIndex;
+	CardType type;
+	int tableColor;
+	int cardsToTake;
+	bool canPlayerPlay;
+}Table;
+
+void initTable(Table* table, Deck* deck);
+bool playCard(Table* table, Player* player, int cardIndex);
+bool checkCard(Table* table, Card card);
+int chooseColor(bool isBot);
+void drawTable(Table* table);

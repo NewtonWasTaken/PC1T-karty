@@ -1,0 +1,52 @@
+#include "Deck.h"
+#include "Player.h"
+#include <stdlib.h>
+
+// Fills the deck with given cards
+void initDeck(Deck* deck, CardType type) {
+	int topCardIndex = (type == PRSI) ? 31 : 51;
+
+	for (int i = 0;i <= topCardIndex;i++) {
+		(*deck).cards[i].color = i / ((topCardIndex+1)/4);
+		(*deck).cards[i].value = i % ((topCardIndex+1) / 4);
+	}
+	(*deck).type = type;
+	(*deck).topCardIndex = topCardIndex;
+}
+
+
+// Randomly shuffles the given deck
+void shuffleDeck(Deck* deck) {
+
+	for (int i = (*deck).topCardIndex;i > 0 ;i--) {
+
+		int j = rand() % (i + 1);
+		Card temp = (*deck).cards[i];
+		(*deck).cards[i] = (*deck).cards[j];
+		(*deck).cards[j] = temp;
+
+
+	}
+}
+
+
+// Takes one card from top of the deck for the given player
+void takeCard(Deck* deck, Player* player) {
+	int topCardIndex = (*deck).topCardIndex;
+	(*deck).topCardIndex--;
+	Card card = (*deck).cards[topCardIndex];
+
+	(*player).topCardIndex++;
+	(*player).cards[(*player).topCardIndex] = card;
+	
+}
+
+
+// Deals each player 4 cards at the begining
+void dealCards(Deck* deck, Player players[], int playerCount) {
+	for (int i = 0;i < 4;i++) {
+		for (int j = 0; j < playerCount;j++) {
+			takeCard(deck, players+j);
+		}
+	}
+}

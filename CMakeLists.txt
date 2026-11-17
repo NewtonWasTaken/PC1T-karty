@@ -12,10 +12,21 @@ endif()
 project ("PC1T-karty")
 
 # Přidejte zdrojový kód ke spustitelnému souboru tohoto projektu.
-add_executable (PC1T-karty "src/PC1T-karty.cpp" "src/PC1T-karty.h")
+add_executable (PC1T-karty
+  "src/PC1T-karty.cpp" "src/PC1T-karty.h"
+  "src/Card.h"
+  "src/Deck.cpp"       "src/Deck.h"
+  "src/Player.cpp"     "src/Player.h"
+  "src/Table.cpp"      "src/Table.h"
+)
 
-if (CMAKE_VERSION VERSION_GREATER 3.12)
-  set_property(TARGET PC1T-karty PROPERTY CXX_STANDARD 20)
+target_include_directories(PC1T-karty PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
+
+if (MSVC)
+  target_compile_options(PC1T-karty PRIVATE /utf-8)
 endif()
+
+set_property(TARGET PC1T-karty PROPERTY CXX_STANDARD 20)
+set_property(TARGET PC1T-karty PROPERTY CXX_STANDARD_REQUIRED ON)
 
 # TODO: V případě potřeby přidejte testy a cíle instalace.
