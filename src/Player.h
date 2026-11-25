@@ -17,3 +17,4 @@ int chooseCardToPlay(Table* table, Player* player);
 void removeCard(Player* player, int cardIndex);
 void initPlayer(Player* player, bool isBot, const char nickname[]);
 void drawHand(Player* player, CardType type);
+bool hasPlayerSeven(Player* player, CardType type);

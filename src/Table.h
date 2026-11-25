@@ -14,5 +14,5 @@ typedef struct Table {
 void initTable(Table* table, Deck* deck);
 bool playCard(Table* table, Player* player, int cardIndex);
 bool checkCard(Table* table, Card card);
-int chooseColor(bool isBot);
+int chooseColor(Table* table, bool isBot);
 void drawTable(Table* table);

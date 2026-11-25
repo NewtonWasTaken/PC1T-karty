@@ -86,7 +86,7 @@ void drawHand(Player* player, CardType type) {
         printf("\n");
         for (int i = 0; i <= (*player).topCardIndex; i++) printf("╰─────╯ ");
         printf("\n");
-        for (int i = 0; i <= (*player).topCardIndex; i++) printf("   %d    ", i);
+        for (int i = 0; i <= (*player).topCardIndex; i++) printf("   %d    ", i+1);
         printf("\n");
         break;
     case ZOLIKY:
@@ -100,7 +100,7 @@ void drawHand(Player* player, CardType type) {
         printf("\n");
         for (int i = 0; i <= (*player).topCardIndex; i++) printf("╰─────╯ ");
         printf("\n");
-        for (int i = 0; i <= (*player).topCardIndex; i++) printf("   %d    ", i);
+        for (int i = 0; i <= (*player).topCardIndex; i++) printf("   %d    ", i+1);
         break;
     }
 }

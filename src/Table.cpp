@@ -13,13 +13,29 @@ void initTable(Table* table, Deck* deck) {
 	
 }
 
-int chooseColor(bool isBot) {
+int chooseColor(Table* table, bool isBot) {
+	int colourToPlay;
 	// Bots choose at random
 	if (isBot) {
 		return rand() % 3;
 	}
 	// TODO: Zeptá se uživatele na barvu když zahraje měniče a vrátí tuto barvu jako int 0-3
-	return 0;
+	else if (!isBot) {
+		switch ((*table).type){
+		case PRSI:
+			printf("\n%s  %s  %s  %s\n", PRSI_COLORS[0], PRSI_COLORS[1], PRSI_COLORS[2], PRSI_COLORS[3]);
+			printf("\n 0   1   2   3\n");
+			scanf_s("%d", &colourToPlay);
+			break;
+		case ZOLIKY:
+			printf("\n%s  %s  %s  %s\n", ZOLIKY_COLORS[0], ZOLIKY_COLORS[1], ZOLIKY_COLORS[2], ZOLIKY_COLORS[3]);
+			printf("\n0  1  2  3\n");
+			scanf_s("%d", &colourToPlay);
+			break;
+		}
+		return colourToPlay;
+	}
+	//DONE
 }
 
 // Checks if the card can be played on the current table
@@ -37,7 +53,7 @@ bool checkCard(Table* table, Card card) {
 	}
 
 	// Card menic can change the color and can be played on any card
-	if (tableCard.value == menic)
+	if (card.value == menic) //FIX: tableCard.value changed to card.value
 	{
 		return true;
 	}
@@ -84,7 +100,7 @@ bool playCard(Table* table, Player* player, int cardIndex) {
 			(*table).cardsToTake += 2;
 		}
 		else if (cardToPlay.value == menic) {
-			(*table).tableColor = chooseColor((*player).isBot);
+			(*table).tableColor = chooseColor(table, (*player).isBot);
 		}
 
 
@@ -129,7 +145,7 @@ void drawTable(Table* table) {
 	printf("│░░░░░│ │  %s%s│\n", color, pad);
 	printf("│░░░░░│ │   %2s│\n", value);
 	printf("╰─────╯ ╰─────╯\n");
-	printf("\n\n");
+	printf("   0\n\n");
 	if (topCard.value == menic) {
 		printf("Hraje se: %s\n", tableColor);
 	}

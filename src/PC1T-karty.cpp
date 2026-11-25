@@ -7,40 +7,32 @@
 #include <time.h>
 using namespace std;
 
-
-
+void singleplayer(Table* table, Deck* deck, Player* player);
 
 int main()
 {
-
-
 	srand((unsigned)time(NULL)); // Sets the seed for the shuffling using current time
 	SetConsoleOutputCP(CP_UTF8); // For displaying Unicode in terminal
 	// TODO: Zeptat se na Gamemode
 	// TODO: Zeptat se na počet hráčů, jména (32 bytů), naplnit pole hráčů a int playerCount
 	Player players[5];
 	int playerCount=3;
-
-	// Testovací loop pro 3 hráče
-	for (int i = 0;i < playerCount;i++) {
-		// Po vytvoření player se musí zavolat initPlayer
-		Player player;
-		initPlayer(&player, false, "pepek");
-
-		players[i] = player;
-	};	
+	// vytvoření 3 hráčů pro songleplayer
+	Player player1, player2, player3;
+	initPlayer(&player1, false, "pepek");
+	initPlayer(&player2, true, "bot 1");
+	initPlayer(&player3, true, "bot 2");
+	players[0] = player1;
+	players[1] = player2;
+	players[2] = player3;
 
 	// Po vytvoření decku se musí zavolat initDeck
 	Deck prsi;
 	initDeck(&prsi, PRSI);
-
 	// Zamíchá všechny karty aktuálně v balíčku, děláme jenom na začátku
 	shuffleDeck(&prsi);
-
-
 	// Na začátku se hráčům musí rozdat karty
 	dealCards(&prsi, players, playerCount);
-
 	// Po vytvoření tablu se musí zavolat initTable
 	Table table;
 	initTable(&table, &prsi);
@@ -51,21 +43,82 @@ int main()
 	// 
 	// TODO: U playCard musí proběhnout validace, že index je v rangi karet: cardIndex <= (*player).topCardIndex
 	// TODO: funkce chooseColor v Table.cpp, staci dodelat jenom ji, jinak funkce uz je napojena a v kodu se s ni pocita
-	bool played = playCard(&table, &players[0], 0);
-
+	//bool played = playCard(&table, &players[0], 0);
 
 	//TODO: Když hráč nemá co hrát tak zavolat takeCard
-	takeCard(&prsi, &players[0]);
-
-	// Vykreslí aktuální stůl a pokud je měnič tak na co se mění a pokud bereš tak kolik
-	drawTable(&table);
-
-	// Vykreslí do konzole ruku daného hráče s indexy
-	drawHand(&players[0], PRSI);
-
-
+	//takeCard(&prsi, &players[0]);
+	int lowestNoOfCards = 100;
+	int counter = 0;
+	while (lowestNoOfCards > 0){
+		//for (int j = 0; j <= playerCount; j++) {
+		//	if (players[j].topCardIndex < lowestNoOfCards) {
+		//		lowestNoOfCards = players[j].topCardIndex;
+		//	}
+		//}
+		singleplayer(&table, &prsi, &players[counter%playerCount]);
+		counter += 1;
+		printf("\nCounter is %d\n", counter);
+	}
+	//chooseCardToPlay(&table, &players[0]);
 	//TODO: Pro boty je funkce chooseCardToPlay, vrací index náhodné karty, kterou bot může zahrát
 	
 	return 0;
 }
+
+void singleplayer(Table* table, Deck* deck, Player* player) {
+	int cardToPlayIndex;
+		// Vykreslí aktuální stůl a pokud je měnič tak na co se mění a pokud bereš tak kolik
+		drawTable(table);
+		if ((*table).canPlayerPlay == false)
+		{
+			(*table).canPlayerPlay = true;
+			printf("Tah preskocen");
+		}
+		else if (!(*player).isBot) {
+			// Vykreslí do konzole ruku daného hráče s indexy
+			drawHand(player, PRSI);
+			printf("\n%s - vyber číslo karty:\n", (*player).nickname);
+			scanf_s("%d", &cardToPlayIndex);
+			while (cardToPlayIndex < 0 || cardToPlayIndex > (*player).topCardIndex + 1) {
+				printf("\Zadejte platnou hodnotu\n");
+				scanf_s("%d", &cardToPlayIndex);
+			}
+			if (playCard(table, player, cardToPlayIndex - 1) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
+				printf("\Karta zahrana!\n");
+			}
+			else if (cardToPlayIndex - 1 == -1) {
+				takeCard(deck, player);
+			}
+			else if ((*table).cardsToTake > 0) {
+				printf("\n+%d karet\n", (*table).cardsToTake);
+				while ((*table).cardsToTake > 0) {
+					takeCard(deck, player);
+					(*table).cardsToTake--;
+				}
+
+			}
+			else printf("\nneplatny tah!!!\n");
+		}
+		else {
+			drawHand(player, PRSI);
+			printf("\n%s - vyber číslo karty:\n", (*player).nickname);
+			//playCard(&table, &players[i%3], chooseCardToPlay(&table, &players[i%3]));
+			// Vykreslí do konzole ruku daného hráče s indexy
+			if (playCard(table, player, chooseCardToPlay(table, player)) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
+				printf("Karta zahrana!\n");
+			}
+			else if (chooseCardToPlay(table, player) == -1) {
+				takeCard(deck, player);
+			}
+			else if ((*table).cardsToTake > 0) {
+				while ((*table).cardsToTake > 0) {
+					takeCard(deck, player);
+					(*table).cardsToTake--;
+				}
+
+			}
+			else printf("neplatny tah!!!");
+		}
+		printf("\n---------end of round-----------\n");
 	
+}
