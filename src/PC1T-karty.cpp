@@ -49,7 +49,7 @@ int main()
 	//takeCard(&prsi, &players[0]);
 	int lowestNoOfCards = 100;
 	int counter = 0;
-	while (lowestNoOfCards > 0){
+	while (lowestNoOfCards > -1){
 		//for (int j = 0; j <= playerCount; j++) {
 		//	if (players[j].topCardIndex < lowestNoOfCards) {
 		//		lowestNoOfCards = players[j].topCardIndex;
@@ -83,11 +83,11 @@ void singleplayer(Table* table, Deck* deck, Player* player) {
 				printf("\Zadejte platnou hodnotu\n");
 				scanf_s("%d", &cardToPlayIndex);
 			}
-			if (playCard(table, player, cardToPlayIndex - 1) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
-				printf("\Karta zahrana!\n");
-			}
-			else if (cardToPlayIndex - 1 == -1) {
+			if (cardToPlayIndex - 1 == -1) {
 				takeCard(deck, player);
+			}
+			else if (playCard(table, player, cardToPlayIndex - 1) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
+				printf("\Karta zahrana!\n");
 			}
 			else if ((*table).cardsToTake > 0) {
 				printf("\n+%d karet\n", (*table).cardsToTake);
@@ -97,6 +97,8 @@ void singleplayer(Table* table, Deck* deck, Player* player) {
 				}
 
 			}
+			
+			
 			else printf("\nneplatny tah!!!\n");
 		}
 		else {
@@ -107,9 +109,6 @@ void singleplayer(Table* table, Deck* deck, Player* player) {
 			if (playCard(table, player, chooseCardToPlay(table, player)) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
 				printf("Karta zahrana!\n");
 			}
-			else if (chooseCardToPlay(table, player) == -1) {
-				takeCard(deck, player);
-			}
 			else if ((*table).cardsToTake > 0) {
 				while ((*table).cardsToTake > 0) {
 					takeCard(deck, player);
@@ -117,6 +116,10 @@ void singleplayer(Table* table, Deck* deck, Player* player) {
 				}
 
 			}
+			else if (chooseCardToPlay(table, player) == -1) {
+				takeCard(deck, player);
+			}
+			
 			else printf("neplatny tah!!!");
 		}
 		printf("\n---------end of round-----------\n");

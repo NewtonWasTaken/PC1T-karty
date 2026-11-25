@@ -10,7 +10,7 @@ void initTable(Table* table, Deck* deck) {
 	(*table).cards[(*table).topCardIndex] = (*deck).cards[(*deck).topCardIndex];
 	(*table).tableColor = (*deck).cards[(*deck).topCardIndex].color;
 	(*deck).topCardIndex--;
-	
+
 }
 
 int chooseColor(Table* table, bool isBot) {
@@ -21,7 +21,7 @@ int chooseColor(Table* table, bool isBot) {
 	}
 	// TODO: Zeptá se uživatele na barvu když zahraje měniče a vrátí tuto barvu jako int 0-3
 	else if (!isBot) {
-		switch ((*table).type){
+		switch ((*table).type) {
 		case PRSI:
 			printf("\n%s  %s  %s  %s\n", PRSI_COLORS[0], PRSI_COLORS[1], PRSI_COLORS[2], PRSI_COLORS[3]);
 			printf("\n 0   1   2   3\n");
@@ -57,7 +57,15 @@ bool checkCard(Table* table, Card card) {
 	{
 		return true;
 	}
-	else if (tableCard.value == card.value || tableCard.color == card.color || (*table).tableColor == card.color) {
+	else if ((*table).tableColor != tableCard.color){ //FIX: if tableColor is different to the top card on the table, only the tableColor can be played
+		if ((*table).tableColor == card.color) {
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+	else if (tableCard.value == card.value || tableCard.color == card.color) {
 		return true;
 
 	}
