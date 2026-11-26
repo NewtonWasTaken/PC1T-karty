@@ -52,10 +52,29 @@ int chooseCardToPlay(Table* table, Player* player) {
         // Should not happen, this function is only for bots
         return -2;
     }
+    Card* cards = (*player).cards;
     Card cardOnTable = (*table).cards[(*table).topCardIndex];
     int cardsToPlay[52];
     int topCardIndex = -1;
-
+    // pokud si má bot brát karty a má sedmu, zahraje ji
+    int sedma;
+    switch ((*table).type) {
+    case PRSI:
+        sedma = 0;
+        break;
+    case ZOLIKY:
+        sedma = 5;
+        break;
+    }
+    // Vybere sedmu ze svých karet
+    if ((*table).cardsToTake > 0) {
+        for (int i = 0;i <= (*player).topCardIndex;i++) {
+            if (cards[i].value == sedma) {
+                return i;
+            }
+        }
+    }
+    
     for (int i = 0; i <= (*player).topCardIndex; i++) {
         if (checkCard(table, (*player).cards[i])) {
             topCardIndex++;
