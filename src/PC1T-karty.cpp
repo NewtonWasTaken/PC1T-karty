@@ -7,7 +7,7 @@
 #include <time.h>
 using namespace std;
 
-void singleplayer(Table* table, Deck* deck, Player* player);
+void round(Table* table, Deck* deck, Player* player);
 
 int main()
 {
@@ -50,22 +50,23 @@ int main()
 	int lowestNoOfCards = 100;
 	int counter = 0;
 	while (lowestNoOfCards > -1){
-		//for (int j = 0; j <= playerCount; j++) {
-		//	if (players[j].topCardIndex < lowestNoOfCards) {
-		//		lowestNoOfCards = players[j].topCardIndex;
-		//	}
-		//}
-		singleplayer(&table, &prsi, &players[counter%playerCount]);
+		
+		if (players[counter % playerCount].topCardIndex < lowestNoOfCards) {
+			lowestNoOfCards = players[counter % playerCount].topCardIndex;
+		}
+		round(&table, &prsi, &players[counter%playerCount]);
 		counter += 1;
 		printf("\nCounter is %d\n", counter);
 	}
+
+	printf("Hrac bez karet vyhral, konec hry!");
 	//chooseCardToPlay(&table, &players[0]);
 	//TODO: Pro boty je funkce chooseCardToPlay, vrací index náhodné karty, kterou bot může zahrát
 	
 	return 0;
 }
 
-void singleplayer(Table* table, Deck* deck, Player* player) {
+void round(Table* table, Deck* deck, Player* player) {
 	int cardToPlayIndex;
 		// Vykreslí aktuální stůl a pokud je měnič tak na co se mění a pokud bereš tak kolik
 		drawTable(table);
@@ -74,53 +75,43 @@ void singleplayer(Table* table, Deck* deck, Player* player) {
 			(*table).canPlayerPlay = true;
 			printf("Tah preskocen");
 		}
+		else if ((*table).cardsToTake > 0 && hasPlayerSeven(player, (*deck).type)) {
+			printf("\n+%d karet\n", (*table).cardsToTake);
+			while ((*table).cardsToTake > 0) {
+				takeCard(deck, player);
+				(*table).cardsToTake--;
+			}
+		}
 		else if (!(*player).isBot) {
 			// Vykreslí do konzole ruku daného hráče s indexy
-			drawHand(player, PRSI);
+			drawHand(player, (*deck).type);
 			printf("\n%s - vyber číslo karty:\n", (*player).nickname);
 			scanf_s("%d", &cardToPlayIndex);
-			while (cardToPlayIndex < 0 || cardToPlayIndex > (*player).topCardIndex + 1) {
-				printf("\Zadejte platnou hodnotu\n");
+			while (cardToPlayIndex < 0 || cardToPlayIndex > (*player).topCardIndex + 1 || (!playCard(table, player, cardToPlayIndex - 1) && cardToPlayIndex != 0)) {
+				if (cardToPlayIndex < 0 || cardToPlayIndex >(*player).topCardIndex + 1) printf("\Zadejte platnou hodnotu\n");
+				else if (!playCard(table, player, cardToPlayIndex - 1)) printf("\Tuto kartu nezlze dle pravidel zahrát!\n");
 				scanf_s("%d", &cardToPlayIndex);
 			}
 			if (cardToPlayIndex - 1 == -1) {
 				takeCard(deck, player);
 			}
-			else if (playCard(table, player, cardToPlayIndex - 1) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
+			else if (playCard(table, player, cardToPlayIndex - 1)) {
 				printf("\Karta zahrana!\n");
 			}
-			else if ((*table).cardsToTake > 0) {
-				printf("\n+%d karet\n", (*table).cardsToTake);
-				while ((*table).cardsToTake > 0) {
-					takeCard(deck, player);
-					(*table).cardsToTake--;
-				}
-
-			}
-			
-			
-			else printf("\nneplatny tah!!!\n");
+			else printf("\nNeznama chyba lidskeho uzivatele!!!\n");
 		}
-		else {
-			drawHand(player, PRSI);
+		else if ((*player).isBot) {
+			drawHand(player, (*deck).type);
 			printf("\n%s - vyber číslo karty:\n", (*player).nickname);
 			//playCard(&table, &players[i%3], chooseCardToPlay(&table, &players[i%3]));
 			// Vykreslí do konzole ruku daného hráče s indexy
-			if (playCard(table, player, chooseCardToPlay(table, player)) && ((*table).cardsToTake == 0 || hasPlayerSeven(player, PRSI))) {
+			if (chooseCardToPlay(table, player) == -1) {
+				takeCard(deck, player);
+				}
+			else if (playCard(table, player, chooseCardToPlay(table, player))) {
 				printf("Karta zahrana!\n");
 			}
-			else if ((*table).cardsToTake > 0) {
-				while ((*table).cardsToTake > 0) {
-					takeCard(deck, player);
-					(*table).cardsToTake--;
-				}
-
-			}
-			else if (chooseCardToPlay(table, player) == -1) {
-				takeCard(deck, player);
-			}
-			
-			else printf("neplatny tah!!!");
+			else printf("Neznama chyba bota!!!");
 		}
 		printf("\n---------end of round-----------\n");
 	

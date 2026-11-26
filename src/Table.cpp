@@ -57,7 +57,8 @@ bool checkCard(Table* table, Card card) {
 	{
 		return true;
 	}
-	else if ((*table).tableColor != tableCard.color){ //FIX: if tableColor is different to the top card on the table, only the tableColor can be played
+	//FIX: if tableColor is different to the top card on the table, only the tableColor can be played, but only if menic was played
+	else if ((*table).tableColor != tableCard.color && (*table).cards[(*table).topCardIndex].value == menic){
 		if ((*table).tableColor == card.color) {
 			return true;
 		}
@@ -115,7 +116,7 @@ bool playCard(Table* table, Player* player, int cardIndex) {
 
 		removeCard(player, cardIndex);
 		(*table).topCardIndex++;
-		(*table).cards[(*table).topCardIndex] = cardToPlay;
+		(*table).cards[(*table).topCardIndex] = cardToPlay; 
 		return true;
 	}
 	else {
