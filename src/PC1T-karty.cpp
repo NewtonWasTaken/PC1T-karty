@@ -16,21 +16,64 @@ int main()
 	// TODO: Zeptat se na Gamemode
 	// TODO: Zeptat se na počet hráčů, jména (32 bytů), naplnit pole hráčů a int playerCount
 	// vytvoření 5 hráčů pro singleplayer
-	Player player1, player2, player3, player4, player5;
-	int playerCount;
-	// vytvoření 5 hráčů pro singleplayer
+	Player players[5];
+	int playerCount, noOfBots, noOfLivingPlayers, gameMode, deckChoice;
+	char livingPlayers[5][32];
+	char bots[][6] = { "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5" };
+	// deck choice
+	printf("\nZadejte:\n1 pro mariasove\n2 pro zolikove\n");
+	scanf_s("%d", &deckChoice);
+	while (deckChoice <= 0 || deckChoice > 2) {
+		printf("\nNeplatná hodnota! Zadejte platnou!\n");
+		scanf_s("%d", &deckChoice);
+	}
+	// Mode choice
+	printf("\nZadejte:\n1 pro singleplayer\n2 pro multiplayer\n");
+	scanf_s("%d", &gameMode);
+	while (gameMode <= 0 || gameMode > 2) {
+		printf("\nNeplatná hodnota! Zadejte platnou!\n");
+		scanf_s("%d", &gameMode);
+	}
+	// for singleplayer mode
+	if (gameMode == 1) {
+		printf("\nZadejte své jméno: ");
+		scanf_s("%s", &livingPlayers[0], 32);
+		printf("\nZadejte počet protivníků (1-4): ");
+		scanf_s("%d", &noOfBots);
+		while (noOfBots <= 0 || noOfBots > 4) {
+			printf("\nNeplatná hodnota! Zadejte platnou!\n");
+			scanf_s("%d", &noOfBots);
+		}
+		//player initialization
+		initPlayer(&players[0], false, livingPlayers[0]);
+		for (int i = 1; i < noOfBots + 1; i++) {
+			initPlayer(&players[i], true, bots[i-1]);
+		}
+		playerCount = noOfBots + 1;
+	}
+	// for multiplayer mode
+	else if (gameMode == 2) {
+		printf("\nZadejte hráčů (1-5): ");
+		scanf_s("%d", &noOfLivingPlayers);
+		while (noOfLivingPlayers <= 0 || noOfLivingPlayers > 4) {
+			printf("\nNeplatná hodnota! Zadejte platnou!\n");
+			scanf_s("%d", &noOfLivingPlayers);
+		}
+		for (int i = 0; i < noOfLivingPlayers; i++) {
+			printf("\nZadejte své jméno: ");
+			scanf_s("%s", &livingPlayers[i], 32);
+		}
 
-	printf("\nKolik hracu bude hrat? (min 1, max 5)\n");
-	scanf_s("%d", &playerCount);
-	initPlayer(&player1, false, "Pepek");
-	initPlayer(&player2, true, "bot 1");
-	initPlayer(&player3, true, "bot 2");
-	initPlayer(&player4, true, "bot 3");
-	initPlayer(&player5, true, "bot 4");
-	Player players[5] = { player1, player2, player3, player4, player5 };
+		//player initialization
+		for (int j = 0; j < noOfLivingPlayers; j++) {
+			initPlayer(&players[j], false, livingPlayers[j]);
+		}
+		playerCount = noOfLivingPlayers;
+	}
+
 	// Po vytvoření decku se musí zavolat initDeck
 	Deck prsi;
-	initDeck(&prsi, PRSI);
+	(deckChoice == 1) ? initDeck(&prsi, PRSI) : initDeck(&prsi, ZOLIKY);
 	// Zamíchá všechny karty aktuálně v balíčku, děláme jenom na začátku
 	shuffleDeck(&prsi);
 	// Na začátku se hráčům musí rozdat karty
@@ -58,7 +101,9 @@ int main()
 			strcpy_s(currentWinner, sizeof(currentWinner), players[counter % playerCount].nickname);
 		}
 		counter += 1;
-		printf("\n--------------%d. tah odehran--------------\n", counter);
+		// Jestliže se hraje multiplayer, pak smaže obrazovku po každém hráči
+		if (gameMode == 2) system("cls");
+		printf("\n--------------%d. tah--------------\n", counter+1);
 	}
 	printf("\n\n%s odhodil poslední kartu, konec hry!\n\n", currentWinner);
 	//TODO: Pro boty je funkce chooseCardToPlay, vrací index náhodné karty, kterou bot může zahrát
@@ -73,21 +118,25 @@ int main()
 		if ((*table).canPlayerPlay == false)
 		{
 			(*table).canPlayerPlay = true;
-			printf("Tah preskocen");
+			printf("\nTah hrace %s preskocen\n", (*player).nickname);
+			// Zastaví program na 5 sekund
+			Sleep(5000);
 		}
 		else if ((*table).cardsToTake > 0 && !hasPlayerSeven(player, (*deck).type)) {
-			printf("\n+%d karet\n", (*table).cardsToTake);
+			printf("\n+%d karet pro %s\n", (*table).cardsToTake, (*player).nickname);
 			while ((*table).cardsToTake > 0) {
 				takeCard(deck, player);
 				(*table).cardsToTake--;
 			}
+			// Zastaví program na 5 sekund
+			Sleep(5000);
 		}
 		else if (!(*player).isBot) {
 			// Saves immediate vaule of table.topCardIndex
 			int tableTopCardIndexNow = (*table).topCardIndex;
 			// Vykreslí do konzole ruku daného hráče s indexy
 			drawHand(player, (*deck).type);
-			printf("\n%s - vyber číslo karty:\n", (*player).nickname);
+			printf("\n%s - vyber číslo karty: ", (*player).nickname);
 			scanf_s("%d", &cardToPlayIndex);
 			while (cardToPlayIndex < 0 || cardToPlayIndex > (*player).topCardIndex + 1 || (!playCard(table, player, cardToPlayIndex - 1) && cardToPlayIndex != 0)) {
 				if (cardToPlayIndex < 0 || cardToPlayIndex >(*player).topCardIndex + 1) printf("\Zadejte platnou hodnotu\n");
@@ -108,5 +157,6 @@ int main()
 				takeCard(deck, player);
 				}
 			bool played = playCard(table, player, chooseCardToPlay(table, player));
+			Sleep(3000);
 		}
 	}
