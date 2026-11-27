@@ -15,17 +15,19 @@ int main()
 	SetConsoleOutputCP(CP_UTF8); // For displaying Unicode in terminal
 	// TODO: Zeptat se na Gamemode
 	// TODO: Zeptat se na počet hráčů, jména (32 bytů), naplnit pole hráčů a int playerCount
-	Player players[5];
-	int playerCount=3;
-	// vytvoření 3 hráčů pro songleplayer
-	Player player1, player2, player3;
-	initPlayer(&player1, false, "pepek");
+	// vytvoření 5 hráčů pro singleplayer
+	Player player1, player2, player3, player4, player5;
+	int playerCount;
+	// vytvoření 5 hráčů pro singleplayer
+
+	printf("\nKolik hracu bude hrat? (min 1, max 5)\n");
+	scanf_s("%d", &playerCount);
+	initPlayer(&player1, false, "Pepek");
 	initPlayer(&player2, true, "bot 1");
 	initPlayer(&player3, true, "bot 2");
-	players[0] = player1;
-	players[1] = player2;
-	players[2] = player3;
-
+	initPlayer(&player4, true, "bot 3");
+	initPlayer(&player5, true, "bot 4");
+	Player players[5] = { player1, player2, player3, player4, player5 };
 	// Po vytvoření decku se musí zavolat initDeck
 	Deck prsi;
 	initDeck(&prsi, PRSI);
@@ -47,17 +49,18 @@ int main()
 	//TODO: Když hráč nemá co hrát tak zavolat takeCard
 	int lowestNoOfCards = 100;
 	int counter = 0;
+	char currentWinner[32];
 	while (lowestNoOfCards > -1){
 		round(&table, &prsi, &players[counter%playerCount]);
-		counter += 1;
-		printf("\nCounter is %d\n", counter);
 
 		if (players[counter % playerCount].topCardIndex < lowestNoOfCards) {
 			lowestNoOfCards = players[counter % playerCount].topCardIndex;
+			strcpy_s(currentWinner, sizeof(currentWinner), players[counter % playerCount].nickname);
 		}
+		counter += 1;
+		printf("\n--------------%d. tah odehran--------------\n", counter);
 	}
-	printf("Hrac bez karet vyhral, konec hry!");
-	//chooseCardToPlay(&table, &players[0]);
+	printf("\n\n%s odhodil poslední kartu, konec hry!\n\n", currentWinner);
 	//TODO: Pro boty je funkce chooseCardToPlay, vrací index náhodné karty, kterou bot může zahrát
 	
 	return 0;
@@ -98,17 +101,12 @@ int main()
 			}
 		}
 		else if ((*player).isBot) {
-			drawHand(player, (*deck).type);
-			printf("\n%s\n", (*player).nickname);
+			//drawHand(player, (*deck).type);
+			printf("\nNa rade je: %s\n", (*player).nickname);
 			// Vykreslí do konzole ruku daného hráče s indexy
 			if (chooseCardToPlay(table, player) == -1) {
 				takeCard(deck, player);
 				}
-			else if (playCard(table, player, chooseCardToPlay(table, player))) {
-				printf("Karta zahrana!\n");
-			}
-			else printf("Neznama chyba bota!!!");
+			bool played = playCard(table, player, chooseCardToPlay(table, player));
 		}
-		printf("\n---------end of round-----------\n");
-	
 	}
