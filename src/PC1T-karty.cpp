@@ -5,9 +5,25 @@
 #include <windows.h>
 #include <stdlib.h>
 #include <time.h>
+
+#define MAX_PLYAERS_IN_STATS 10
+#define STAT_FILE "statistiky.txt"
+
+typedef struct {
+	char name[32];
+	int wins;
+} statsPlayer;
+
+statsPlayer stats[MAX_PLYAERS_IN_STATS + 1];
+int playersInStatsNum = 0;
 using namespace std;
 
 void round(Table* table, Deck* deck, Player* player);
+void loadStats(statsPlayer* stats);
+int compare(const void* a, const void* b);
+void saveStats();
+void writeWin(char* name);
+void showStats(statsPlayer* stats);
 
 int main()
 {
@@ -20,6 +36,9 @@ int main()
 	int playerCount, noOfBots, noOfLivingPlayers, gameMode, deckChoice;
 	char livingPlayers[5][32];
 	char bots[][6] = { "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5" };
+	// show stats choice
+	loadStats(stats);
+	showStats(stats);
 	// deck choice
 	printf("\nZadejte:\n1 pro mariasove\n2 pro zolikove\n");
 	scanf_s("%d", &deckChoice);
@@ -107,6 +126,8 @@ int main()
 	}
 	printf("\n\n%s odhodil poslední kartu, konec hry!\n\n", currentWinner);
 	//TODO: Pro boty je funkce chooseCardToPlay, vrací index náhodné karty, kterou bot může zahrát
+	//Zápis do souboru
+	writeWin(currentWinner);
 	
 	return 0;
 }
@@ -159,4 +180,45 @@ int main()
 			bool played = playCard(table, player, chooseCardToPlay(table, player));
 			Sleep(3000);
 		}
+	}
+	void loadStats(statsPlayer* stats) {
+		FILE* f = fopen(STAT_FILE, "r");
+		if (!f) return;
+		while (playersInStatsNum < MAX_PLYAERS_IN_STATS && fscanf_s(f, "%31s %d", stats[playersInStatsNum].name, &stats[playersInStatsNum].name) == 2) {
+			playersInStatsNum++;
+			fclose(f);
+		}
+	}
+	int compare(const void* a, const void* b) {
+		return ((const statsPlayer*)b)->wins - ((const statsPlayer*)a)->wins;
+	}
+	void saveStats() {
+		FILE* f = fopen(STAT_FILE, "w");
+		if (!f) return;
+		for (int i = 0; i < playersInStatsNum; i++)
+			fprintf(f, "%s %d\n", stats[i].name, stats[i].wins);
+		fclose(f);
+	}
+	void writeWin(char* name) {
+		int i;
+		for (i = 0; i < playersInStatsNum; i++)
+			if (strcmp(stats[i].name, name) == 0) {
+				stats[i].wins++;
+				break;
+			}
+		if (i == playersInStatsNum) {
+			strncpy(stats[playersInStatsNum].name, name, 31);
+			stats[playersInStatsNum].name[31] = '\0';
+			stats[playersInStatsNum].wins = 1;
+			playersInStatsNum++;
+		}
+		qsort(stats, playersInStatsNum, sizeof(statsPlayer), compare);
+		if (playersInStatsNum > MAX_PLYAERS_IN_STATS) playersInStatsNum = MAX_PLYAERS_IN_STATS;
+		saveStats();
+	}
+
+	void showStats(statsPlayer* stats) {
+		printf("=== TOP 10 HRACU ===\n");
+		for (int i = 0; i < playersInStatsNum; i++)
+			printf("%2d. %-20s %d\n", i + 1, stats[i].name, stats[i].wins);
 	}
