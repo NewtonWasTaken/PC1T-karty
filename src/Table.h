@@ -16,3 +16,6 @@ bool playCard(Table* table, Player* player, int cardIndex);
 bool checkCard(Table* table, Card card);
 int chooseColor(Table* table, bool isBot);
 void drawTable(Table* table);
+bool refillDeck(Table* table, Deck* deck);
+bool drawCard(Table* table, Deck* deck, Player* player);
+void takePenalty(Table* table, Deck* deck, Player* player);

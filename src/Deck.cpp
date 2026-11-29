@@ -7,23 +7,23 @@ void initDeck(Deck* deck, CardType type) {
 	int topCardIndex = (type == PRSI) ? 31 : 51;
 
 	for (int i = 0;i <= topCardIndex;i++) {
-		(*deck).cards[i].color = i / ((topCardIndex+1)/4);
-		(*deck).cards[i].value = i % ((topCardIndex+1) / 4);
+		deck->cards[i].color = i / ((topCardIndex+1)/4);
+		deck->cards[i].value = i % ((topCardIndex+1) / 4);
 	}
-	(*deck).type = type;
-	(*deck).topCardIndex = topCardIndex;
+	deck->type = type;
+	deck->topCardIndex = topCardIndex;
 }
 
 
 // Randomly shuffles the given deck
 void shuffleDeck(Deck* deck) {
 
-	for (int i = (*deck).topCardIndex;i > 0 ;i--) {
+	for (int i = deck->topCardIndex;i > 0 ;i--) {
 
 		int j = rand() % (i + 1);
-		Card temp = (*deck).cards[i];
-		(*deck).cards[i] = (*deck).cards[j];
-		(*deck).cards[j] = temp;
+		Card temp = deck->cards[i];
+		deck->cards[i] = deck->cards[j];
+		deck->cards[j] = temp;
 
 
 	}
@@ -32,12 +32,13 @@ void shuffleDeck(Deck* deck) {
 
 // Takes one card from top of the deck for the given player
 void takeCard(Deck* deck, Player* player) {
-	int topCardIndex = (*deck).topCardIndex;
-	(*deck).topCardIndex--;
-	Card card = (*deck).cards[topCardIndex];
+	int topCardIndex = deck->topCardIndex;
+	if (topCardIndex < 0) return; //So we can be sure no more memory corruption occurs
+	deck->topCardIndex--;
+	Card card = deck->cards[topCardIndex];
 
-	(*player).topCardIndex++;
-	(*player).cards[(*player).topCardIndex] = card;
+	player->topCardIndex++;
+	player->cards[player->topCardIndex] = card;
 	
 }
 

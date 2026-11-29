@@ -3,10 +3,10 @@
 
 #pragma once
 
-#include <iostream>
 #include "Deck.h"
 #include "Player.h"
 #include "Table.h"
+#include "Stats.h"
 // TODO: Zde odkažte na dodatečné hlavičky, které program vyžaduje.
 
 

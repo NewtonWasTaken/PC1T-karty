@@ -18,6 +18,7 @@ add_executable (PC1T-karty
   "src/Deck.cpp"       "src/Deck.h"
   "src/Player.cpp"     "src/Player.h"
   "src/Table.cpp"      "src/Table.h"
+    "src/Stats.cpp"      "src/Stats.h"
 )
 
 target_include_directories(PC1T-karty PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src")
