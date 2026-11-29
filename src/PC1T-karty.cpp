@@ -7,8 +7,7 @@
 #include <time.h>
 #include <conio.h>
 
-void round(Table* table, Deck* deck, Player* player);
-void playGame(int gameMode, CardType type, Stats* stats);
+
 
 int main()
 {
@@ -24,8 +23,8 @@ int main()
 	do {
 		system("cls");
 		printf("=== PRŠÍ ===\n");
-		printf("1 - Nová hra (singleplayer)\n");
-		printf("2 - Nová hra (multiplayer)\n");
+		printf("1 - Singleplayer\n");
+		printf("2 - Multiplayer \n");
 		printf("3 - Statistiky\n");
 		printf("4 - Změnit typ karet\n");
 		printf("0 - Konec\n");
@@ -39,7 +38,7 @@ int main()
 		case 3:
 			system("cls");
 			showStats(&stats);
-			printf("\n\nZtiskni libovolnou klávesu pro pokračování...");
+			printf("\n\nStiskni libovolnou klávesu pro pokračování...");
 			_getch();
 			break;
 		case 4:
@@ -70,17 +69,15 @@ int main()
 }
 
 void playGame(int gameMode, CardType type, Stats* stats) {
-	// vytvoření 5 hráčů pro singleplayer
 	Player players[5];
 	int playerCount, noOfBots, noOfLivingPlayers;
 	char livingPlayers[5][32];
 	char bots[][6] = { "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5" };
-	// show stats choice
 	
 	// for singleplayer mode
 	if (gameMode == 1) {
 		printf("\nZadejte své jméno (bez mezer, 31 znaku): ");
-		scanf_s("%s", &livingPlayers[0], 32);
+		scanf_s("%s", livingPlayers[0], 32);
 		printf("\nZadejte počet protivníků (1-4): ");
 		scanf_s("%d", &noOfBots);
 		while (noOfBots <= 0 || noOfBots > 4) {
@@ -96,7 +93,7 @@ void playGame(int gameMode, CardType type, Stats* stats) {
 	}
 	// for multiplayer mode
 	else if (gameMode == 2) {
-		printf("\nZadejte hráčů (2-5): ");
+		printf("\nZadejte počet hráčů (2-5): ");
 		scanf_s("%d", &noOfLivingPlayers);
 		while (noOfLivingPlayers < 2 || noOfLivingPlayers > 5) { //FIX: it filtered 5 players option, and multiplayer makes no sense with one player
 			printf("\nNeplatná hodnota! Zadejte platnou!\n");
@@ -104,7 +101,7 @@ void playGame(int gameMode, CardType type, Stats* stats) {
 		}
 		for (int i = 0; i < noOfLivingPlayers; i++) {
 			printf("\nZadejte své jméno (bez mezer, 31 znaku): ");
-			scanf_s("%s", &livingPlayers[i], 32);
+			scanf_s("%s", livingPlayers[i], 32);
 		}
 
 		//player initialization
@@ -125,34 +122,30 @@ void playGame(int gameMode, CardType type, Stats* stats) {
 	Table table;
 	initTable(&table, &deck);
 
-	int lowestNoOfCards = 100;
 	int counter = 0;
-	char currentWinner[32];
-	while (lowestNoOfCards > -1) {
+	Player* current;
+	while (true) {
+		current = &players[counter % playerCount];
 		if (gameMode == 2) {
 			system("cls");
-			printf("Na tahu je %s. Stiskni libovnolnou klávesu pro zobrazení karet...", players[counter % playerCount].nickname);
-			_getch();//Added the enter before next player in multiplayer is playing, getch ignores \n at the end of input
+			printf("Na tahu je %s. Stiskni libovolnou klávesu pro zobrazení karet...", current->nickname);
+			_getch();
 			system("cls");
 		}
 		printf("\n--------------%d. tah--------------\n", counter + 1);
-		round(&table, &deck, &players[counter % playerCount]);
+		round(&table, &deck, current);
 
-		if (players[counter % playerCount].topCardIndex < lowestNoOfCards) {
-			lowestNoOfCards = players[counter % playerCount].topCardIndex;
-			strcpy_s(currentWinner, sizeof(currentWinner), players[counter % playerCount].nickname);
-		}
-		counter += 1;
-		// Jestliže se hraje multiplayer, pak smaže obrazovku po každém hráči
+		if (current->topCardIndex == -1) break; // break if someone reached -1 topCardIndex
+
+		counter++;
 		if (gameMode != 2) {
 			system("cls");
 		}
-
 	}
-	printf("\n\n%s odhodil poslední kartu, konec hry!\n\n", currentWinner);
+	printf("\n\n%s odhodil poslední kartu, konec hry!\n\n", current->nickname);
 	//Zápis do souboru
-	writeWin(stats, currentWinner);
-	printf("\n\nZtiskni libovolnou klávesu pro pokračování...");
+	writeWin(stats, current->nickname);
+	printf("\n\nStiskni libovolnou klávesu pro pokračování...");
 	_getch();
 	
 }
@@ -215,7 +208,7 @@ void round(Table* table, Deck* deck, Player* player) {
 		else if (player->isBot) {
 			//drawHand(player, deck->type);
 			drawBotHand(player);
-			printf("\nNa rade je: %s\n", player->nickname);
+			printf("\nNa řadě je: %s\n", player->nickname);
 			// Vykreslí do konzole ruku daného hráče s 
 			int indexToPlay = chooseCardToPlay(table, player);
 			if (indexToPlay == -1) {

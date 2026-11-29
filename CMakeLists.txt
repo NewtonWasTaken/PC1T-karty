@@ -30,4 +30,3 @@ endif()
 set_property(TARGET PC1T-karty PROPERTY CXX_STANDARD 20)
 set_property(TARGET PC1T-karty PROPERTY CXX_STANDARD_REQUIRED ON)
 
-# TODO: V případě potřeby přidejte testy a cíle instalace.

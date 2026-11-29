@@ -43,7 +43,6 @@ int chooseColor(Table* table, bool isBot) {
 		}
 		return colourToPlay;
 	}
-	//DONE
 }
 
 // Checks if the card can be played on the current table

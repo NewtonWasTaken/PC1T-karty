@@ -7,6 +7,7 @@
 #include "Player.h"
 #include "Table.h"
 #include "Stats.h"
-// TODO: Zde odkažte na dodatečné hlavičky, které program vyžaduje.
 
+void round(Table* table, Deck* deck, Player* player);
+void playGame(int gameMode, CardType type, Stats* stats);
 
