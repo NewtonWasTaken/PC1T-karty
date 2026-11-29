@@ -3,7 +3,7 @@
 #include "Deck.h"
 #include "Player.h"
 typedef struct Table {
-	Card cards[52];
+	Card cards[MAX_CARDS];
 	int topCardIndex;
 	CardType type;
 	int tableColor;

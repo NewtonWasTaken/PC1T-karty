@@ -8,6 +8,6 @@
 #include "Table.h"
 #include "Stats.h"
 
-void round(Table* table, Deck* deck, Player* player);
+void playRound(Table* table, Deck* deck, Player* player);
 void playGame(int gameMode, CardType type, Stats* stats);
 

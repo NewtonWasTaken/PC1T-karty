@@ -4,11 +4,13 @@
 
 // Fills the deck with given cards
 void initDeck(Deck* deck, CardType type) {
-	int topCardIndex = (type == PRSI) ? 31 : 51;
+	int cardCount = (type == PRSI) ? PRSI_CARDS : ZOLIKY_CARDS;
+	int topCardIndex = cardCount - 1;
+	int valuesCount = cardCount / COLORS_COUNT; // počet hodnot v jedné barvě
 
 	for (int i = 0;i <= topCardIndex;i++) {
-		deck->cards[i].color = i / ((topCardIndex+1)/4);
-		deck->cards[i].value = i % ((topCardIndex+1) / 4);
+		deck->cards[i].color = i / valuesCount;
+		deck->cards[i].value = i % valuesCount;
 	}
 	deck->type = type;
 	deck->topCardIndex = topCardIndex;
@@ -45,7 +47,7 @@ void takeCard(Deck* deck, Player* player) {
 
 // Deals each player 4 cards at the begining
 void dealCards(Deck* deck, Player players[], int playerCount) {
-	for (int i = 0;i < 4;i++) {
+	for (int i = 0;i < CARDS_TO_DEAL;i++) {
 		for (int j = 0; j < playerCount;j++) {
 			takeCard(deck, players+j);
 		}

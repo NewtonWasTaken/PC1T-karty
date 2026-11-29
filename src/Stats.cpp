@@ -32,8 +32,8 @@ void writeWin(Stats* stats, char* name) {
 			break;
 		}
 	if (i == stats->count) {
-		strncpy(stats->players[stats->count].name, name, 31);
-		stats->players[stats->count].name[31] = '\0';
+		strncpy(stats->players[stats->count].name, name, NAME_LEN - 1);
+		stats->players[stats->count].name[NAME_LEN - 1] = '\0';
 		stats->players[stats->count].wins = 1;
 		stats->count++;
 	}

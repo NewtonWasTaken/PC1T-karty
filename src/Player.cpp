@@ -37,7 +37,7 @@ int chooseCardToPlay(Table* table, Player* player) {
         return -2;
     }
 
-    int cardsToPlay[52];
+    int cardsToPlay[MAX_CARDS];
     int topCardIndex = -1;
     
     for (int i = 0; i <= player->topCardIndex; i++) {

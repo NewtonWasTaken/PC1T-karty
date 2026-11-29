@@ -6,7 +6,7 @@ typedef struct Player Player;
 
 typedef struct Deck {
 	int topCardIndex;
-	Card cards[52];
+	Card cards[MAX_CARDS];
 	CardType type;
 } Deck;
 

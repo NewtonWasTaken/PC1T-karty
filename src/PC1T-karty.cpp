@@ -69,18 +69,18 @@ int main()
 }
 
 void playGame(int gameMode, CardType type, Stats* stats) {
-	Player players[5];
-	int playerCount, noOfBots, noOfLivingPlayers;
-	char livingPlayers[5][32];
+	Player players[MAX_PLAYERS];
+	int playerCount = 0, noOfBots, noOfLivingPlayers;
+	char livingPlayers[MAX_PLAYERS][NAME_LEN];
 	char bots[][6] = { "Bot 1", "Bot 2", "Bot 3", "Bot 4", "Bot 5" };
-	
+
 	// for singleplayer mode
 	if (gameMode == 1) {
 		printf("\nZadejte své jméno (bez mezer, 31 znaku): ");
-		scanf_s("%s", livingPlayers[0], 32);
+		scanf_s("%s", livingPlayers[0], NAME_LEN);
 		printf("\nZadejte počet protivníků (1-4): ");
 		scanf_s("%d", &noOfBots);
-		while (noOfBots <= 0 || noOfBots > 4) {
+		while (noOfBots <= 0 || noOfBots > MAX_PLAYERS - 1) {
 			printf("\nNeplatná hodnota! Zadejte platnou!\n");
 			scanf_s("%d", &noOfBots);
 		}
@@ -95,13 +95,13 @@ void playGame(int gameMode, CardType type, Stats* stats) {
 	else if (gameMode == 2) {
 		printf("\nZadejte počet hráčů (2-5): ");
 		scanf_s("%d", &noOfLivingPlayers);
-		while (noOfLivingPlayers < 2 || noOfLivingPlayers > 5) { //FIX: it filtered 5 players option, and multiplayer makes no sense with one player
+		while (noOfLivingPlayers < 2 || noOfLivingPlayers > MAX_PLAYERS) { //FIX: it filtered 5 players option, and multiplayer makes no sense with one player
 			printf("\nNeplatná hodnota! Zadejte platnou!\n");
 			scanf_s("%d", &noOfLivingPlayers);
 		}
 		for (int i = 0; i < noOfLivingPlayers; i++) {
 			printf("\nZadejte své jméno (bez mezer, 31 znaku): ");
-			scanf_s("%s", livingPlayers[i], 32);
+			scanf_s("%s", livingPlayers[i], NAME_LEN);
 		}
 
 		//player initialization
@@ -133,7 +133,7 @@ void playGame(int gameMode, CardType type, Stats* stats) {
 			system("cls");
 		}
 		printf("\n--------------%d. tah--------------\n", counter + 1);
-		round(&table, &deck, current);
+		playRound(&table, &deck, current);
 
 		if (current->topCardIndex == -1) break; // break if someone reached -1 topCardIndex
 
@@ -150,31 +150,17 @@ void playGame(int gameMode, CardType type, Stats* stats) {
 	
 }
 
-void round(Table* table, Deck* deck, Player* player) {
+void playRound(Table* table, Deck* deck, Player* player) {
 		int cardToPlayIndex;
-		int menic;
-		int sedma;
-		int eso;
-		switch (table->type) {
-		case PRSI:
-			menic = 5;
-			sedma = 0;
-			eso = 7;
-			break;
-		case ZOLIKY:
-			menic = 10;
-			sedma = 5;
-			eso = 12;
-			break;
-		}
+		const CardRules* rules = &RULES[table->type];
 		// Vykreslí aktuální stůl a pokud je měnič tak na co se mění a pokud bereš tak kolik
 		drawTable(table);
-		if (!table->canPlayerPlay && !hasPlayerCard(player, eso)) {
+		if (!table->canPlayerPlay && !hasPlayerCard(player, rules->eso)) {
 			table->canPlayerPlay = true;
 			printf("\nTah hráče %s přeskočen\n", player->nickname);
 			Sleep(3000);
 		}
-		else if (table->cardsToTake > 0 && !hasPlayerCard(player, sedma)) {
+		else if (table->cardsToTake > 0 && !hasPlayerCard(player, rules->sedma)) {
 			takePenalty(table, deck, player);
 			Sleep(3000);
 		}

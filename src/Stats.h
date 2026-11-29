@@ -1,9 +1,10 @@
 #pragma once
+#include "Card.h"
 #define MAX_PLAYERS_IN_STATS 10
 #define STAT_FILE "statistiky.txt"
 
 typedef struct {
-	char name[32];
+	char name[NAME_LEN];
 	int wins;
 } statsPlayer;
 

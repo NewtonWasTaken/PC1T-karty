@@ -9,8 +9,8 @@ typedef struct Table Table;
 typedef struct Player{
 	bool isBot;
 	int topCardIndex;
-	Card cards[52];
-	char nickname[32];
+	Card cards[MAX_CARDS];
+	char nickname[NAME_LEN];
 } Player;
 
 int chooseCardToPlay(Table* table, Player* player);

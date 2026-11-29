@@ -14,73 +14,46 @@ void initTable(Table* table, Deck* deck) {
 }
 
 int chooseColor(Table* table, bool isBot) {
-	int colourToPlay;
 	// Bots choose at random
 	if (isBot) {
-		return rand() % 4; //FIX: modulo was off by one
+		return rand() % COLORS_COUNT; //FIX: modulo was off by one
 	}
+
 	// Zeptá se uživatele na barvu když zahraje měniče a vrátí tuto barvu jako int 0-3
-	else {
-		switch (table->type) {
-		case PRSI:
-			printf("\n%s  %s  %s  %s\n", PRSI_COLORS[0], PRSI_COLORS[1], PRSI_COLORS[2], PRSI_COLORS[3]);
-			printf("\n 0   1   2   3\n");
-			scanf_s("%d", &colourToPlay);
-			while (colourToPlay < 0 || colourToPlay > 3) {
-				printf("\nNeplatná barva! Zadejte 0-3: ");
-				scanf_s("%d", &colourToPlay);
-			}
-			break;
-		case ZOLIKY:
-			printf("\n%s  %s  %s  %s\n", ZOLIKY_COLORS[0], ZOLIKY_COLORS[1], ZOLIKY_COLORS[2], ZOLIKY_COLORS[3]);
-			printf("\n0  1  2  3\n");
-			scanf_s("%d", &colourToPlay); //FIX: filtering the input if the player chooses number out of bounds
-			while (colourToPlay < 0 || colourToPlay > 3) {
-				printf("\nNeplatná barva! Zadejte 0-3: ");
-				scanf_s("%d", &colourToPlay);
-			}
-			break;
-		}
-		return colourToPlay;
+	const char* const* colors = COLORS[table->type]; // ukazatel na pole barev podle typu karet
+	int colourToPlay = -1;
+	printf("\n%s  %s  %s  %s\n", colors[0], colors[1], colors[2], colors[3]);
+	printf("%s", COLOR_LABELS[table->type]);
+	scanf_s("%d", &colourToPlay); //FIX: filtering the input if the player chooses number out of bounds
+	while (colourToPlay < 0 || colourToPlay >= COLORS_COUNT) {
+		printf("\nNeplatná barva! Zadejte 0-3: ");
+		scanf_s("%d", &colourToPlay);
 	}
+	return colourToPlay;
 }
 
 // Checks if the card can be played on the current table
 bool checkCard(Table* table, Card card) {
 
 	Card tableCard = table->cards[table->topCardIndex];
-	int menic;
-	int sedma;
-	int eso;
-	switch (table->type) {
-	case PRSI:
-		menic = 5;
-		sedma = 0;
-		eso = 7;
-		break;
-	case ZOLIKY:
-		menic = 10;
-		sedma = 5;
-		eso = 12;
-		break;
-	}
+	const CardRules* rules = &RULES[table->type];
 
 	//Sedma can be overplayed only by sedma
 	if (table->cardsToTake > 0) {
-		return card.value == sedma;
+		return card.value == rules->sedma;
 	}
 	//Eso can be overplayer only by eso
 	if (!table->canPlayerPlay) {
-		return card.value == eso;
+		return card.value == rules->eso;
 	}
 
 	// Card menic can change the color and can be played on any card
-	if (card.value == menic) //FIX: tableCard.value changed to card.value
+	if (card.value == rules->menic) //FIX: tableCard.value changed to card.value
 	{
 		return true;
 	}
 	//FIX: if tableColor is different to the top card on the table, only the tableColor can be played, but only if menic was played
-	else if (table->tableColor != tableCard.color && table->cards[table->topCardIndex].value == menic){
+	else if (table->tableColor != tableCard.color && tableCard.value == rules->menic){
 		if (table->tableColor == card.color) {
 			return true;
 		}
@@ -106,31 +79,16 @@ bool checkCard(Table* table, Card card) {
 bool playCard(Table* table, Player* player, int cardIndex) {
 	Card cardToPlay = player->cards[cardIndex];
 	bool canBePlayed = checkCard(table, cardToPlay);
-	int eso;
-	int menic;
-	int sedma;
-	switch (table->type) {
-	case PRSI:
-		eso = 7;
-		menic = 5;
-		sedma = 0;
-		break;
-	case ZOLIKY:
-		eso = 12;
-		menic = 10;
-		sedma = 5;
-		break;
-	}
-
+	const CardRules* rules = &RULES[table->type];
 
 	if (canBePlayed) {
-		if (cardToPlay.value == eso) {
+		if (cardToPlay.value == rules->eso) {
 			table->canPlayerPlay = false;
 		}
-		else if (cardToPlay.value == sedma) {
+		else if (cardToPlay.value == rules->sedma) {
 			table->cardsToTake += 2;
 		}
-		else if (cardToPlay.value == menic) {
+		else if (cardToPlay.value == rules->menic) {
 			table->tableColor = chooseColor(table, player->isBot);
 		}
 
